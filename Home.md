@@ -51,7 +51,7 @@ sudo apt upgrade
    Update the netplan configuration file to give a static ip to adapter connected to the internal network, in this case `enp0s3`.  This is clearly seen by it not already having an IP address.  We're using a default ubuntu 22.04 LTS installation for this so the filename we're modifying is `50-cloud-init.yaml`
 
    ```bash
-   sudo nano /etc/netplan/50-clound-init.yaml
+   sudo nano /etc/netplan/50-cloud-init.yaml
    ```
 
    The initial contents should look like this
@@ -64,7 +64,7 @@ sudo apt upgrade
        version: 2
    ```
 
-  Modify the file to include a static IP for the `enp0s3` interface.  We'll be setting the static IP address of this server to `172.16.20.1`, and later configuration will point DNS and Gateway here.
+   Modify the file to include a static IP for the `enp0s3` interface.  We'll be setting the static IP address of this server to `172.16.20.1`, and later configuration will point DNS and Gateway here.
 
    ```bash
    network:
@@ -73,7 +73,7 @@ sudo apt upgrade
                dhcp4: true
            enp0s3:
                dhcp4: false
-               addresses: [172.16.20.1]
+               addresses: [172.16.20.1/16]
        version: 2
    ```
 
@@ -109,10 +109,10 @@ sudo apt upgrade
           valid_lft forever preferred_lft forever
    ```
 
-We're going to be using dnsmasq for dhcp and dns.
+1. **Configure `dnsmasq`**
 
-1. **Installing and configuring `dnsmasq`**
-
+   We're going to be using dnsmasq for dhcp and dns.
+  
    1. Install `dnsmasq`
 
       ```bash
@@ -123,4 +123,24 @@ We're going to be using dnsmasq for dhcp and dns.
 
       ```bash
       sudo nano /etc/dnsmasq.conf
+      ```
+
+      The entirity of the file will be comented out.  Add the following to the file and save.
+
+      ```bash
+      interface=enp0s3
+      dhcp-range=172.16.20.50, 172.16.20.200
+      dhcp-option=3,172.16.20.1
+      dhcp-option=6,172.16.20.1
+
+      domain=lab.arpa
+      address=/lab.arpa/172.16.20.1
+      ```
+
+      Stop and disable systemd-resolved as that interferres with the dhcp server within dnsmasq, restart the dnsmasq service to apply these changes
+
+      ```bash
+      sudo systemctl stop systemd-resolved
+      sudo systemctl disable systemd-resolved
+      sudo /etc/init.d/dnsmasq restart
       ```
