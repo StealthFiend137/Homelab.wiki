@@ -73,8 +73,40 @@ sudo apt upgrade
                dhcp4: true
            enp0s3:
                dhcp4: false
-               addresses: 172.16.20.1
+               addresses: [172.16.20.1]
        version: 2
+   ```
+
+   Save the file, then apply and check that it's worked.
+
+   ```bash
+   sudo netplan apply
+   ip a
+   ```
+
+   Confirm that the adapter is now using the configured static IP in the output
+
+   ```bash
+   ~$ sudo netplan apply
+   ~$ ip a
+   1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+       link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+       inet 127.0.0.1/8 scope host lo
+          valid_lft forever preferred_lft forever
+       inet6 ::1/128 scope host noprefixroute
+          valid_lft forever preferred_lft forever
+   2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
+       link/ether 08:00:27:d9:a0:d5 brd ff:ff:ff:ff:ff:ff
+       inet 172.16.20.1/16 brd 172.16.255.255 scope global enp0s3
+          valid_lft forever preferred_lft forever
+       inet6 fe80::a00:27ff:fed9:a0d5/64 scope link
+          valid_lft forever preferred_lft forever
+   3: enp0s8: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
+       link/ether 08:00:27:6c:02:a3 brd ff:ff:ff:ff:ff:ff
+       inet 192.168.0.62/24 metric 100 brd 192.168.0.255 scope global dynamic enp0s8
+          valid_lft 86398sec preferred_lft 86398sec
+       inet6 fe80::a00:27ff:fe6c:2a3/64 scope link
+          valid_lft forever preferred_lft forever
    ```
 
 We're going to be using dnsmasq for dhcp and dns.
